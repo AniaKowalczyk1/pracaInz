@@ -1,0 +1,46 @@
+
+# Java / Spring Boot
+**/target/
+**/out/
+
+# Flutter / Dart
+**/.dart_tool/
+**/build/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+
+# Android
+**/.gradle/
+**/local.properties
+
+# IDE
+**/.idea/
+**/*.iml
+
+# Uploads
+**/uploads/
+
+# Logs
+*.log
+
+# Secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Archiwa
+*.zip
+
+# Kopie baz danych
+**/backup*.sql
+
+# Pliki z danymi użytkowników
+**/uploads/
+
+# Lokalne konfiguracje
+**/application-local.properties
