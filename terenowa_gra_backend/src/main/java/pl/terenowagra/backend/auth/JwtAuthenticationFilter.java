@@ -90,16 +90,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             } catch (io.jsonwebtoken.JwtException
                      | IllegalArgumentException exception) {
 
-//                System.out.println(
-//                        "JWT ERROR: " + exception.getClass().getSimpleName()
-//                                + " - " + exception.getMessage()
-//                );
-
                 SecurityContextHolder.clearContext();
 
-                response.sendError(
-                        HttpServletResponse.SC_UNAUTHORIZED,
-                        "Nieprawidłowy lub wygasły token"
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write(
+                        "{\"error\": \"Nieprawidłowy lub wygasły token\"}"
                 );
 
                 return;

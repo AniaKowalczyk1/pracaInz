@@ -66,5 +66,15 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Aplikacja potrzebuje lokalizacji, aby śledzić Twoją trasę i zdobywać terytorium.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Aplikacja potrzebuje dostępu do lokalizacji w tle, aby rejestrować aktywność przy wyłączonym ekranie.</string>
+
 </dict>
 </plist>

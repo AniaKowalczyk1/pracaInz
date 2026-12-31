@@ -46,7 +46,10 @@ public class ActivityPointController {
             java.time.Instant recordedAt,
 
             @PositiveOrZero
-            Double accuracyMeters
+            Double accuracyMeters,
+
+            @PositiveOrZero
+            Integer segmentNumber
     ) {}
 
     @PostMapping("/{activityId}/points")
@@ -110,15 +113,15 @@ public class ActivityPointController {
         }
 
         String sql = """
-                INSERT INTO activity_points
-                    (activity_id, sequence_number, recorded_at,
-                     location, accuracy_meters)
-                VALUES (
-                    ?, ?, ?,
-                    ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography,
-                    ?
-                )
-                """;
+            INSERT INTO activity_points
+                (activity_id, sequence_number, segment_number, recorded_at,
+                 location, accuracy_meters)
+            VALUES (
+                ?, ?, ?, ?,
+                ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography,
+                ?
+            )
+            """;
 
         // Ponowne wysłanie całej trasy zastępuje poprzedni zestaw punktów.
         // Dzięki temu retry nie tworzy duplikatów.
@@ -130,10 +133,15 @@ public class ActivityPointController {
         for (int i = 0; i < points.size(); i++) {
             CreatePointRequest point = points.get(i);
 
+            int segmentNumber = point.segmentNumber() != null
+                    ? point.segmentNumber()
+                    : 0;
+
             jdbcTemplate.update(
                     sql,
                     activityId,
                     i,
+                    segmentNumber,
                     Timestamp.from(point.recordedAt()),
                     point.longitude(),
                     point.latitude(),

@@ -118,8 +118,8 @@ public class RankingService {
                 ),
                 ranked AS (
                     SELECT
-                        ROW_NUMBER() OVER (
-                            ORDER BY points DESC, username ASC
+                        RANK() OVER (
+                            ORDER BY points DESC
                         ) AS position,
                         user_id,
                         username,
@@ -130,7 +130,7 @@ public class RankingService {
                 SELECT position, user_id, username, avatar_url, points
                 FROM ranked
                 """ + filtrUzytkownika + """
-                ORDER BY position
+                ORDER BY position ASC, username ASC
                 """ + limitSql;
     }
 
@@ -246,8 +246,8 @@ public class RankingService {
                 ),
                 ranked AS (
                     SELECT
-                        ROW_NUMBER() OVER (
-                            ORDER BY points DESC, username ASC
+                        RANK() OVER (
+                            ORDER BY points DESC
                         ) AS position,
                         user_id,
                         username,
@@ -258,7 +258,7 @@ public class RankingService {
                 SELECT position, user_id, username, avatar_url, points
                 FROM ranked
                 """ + filtrUzytkownika + """
-                ORDER BY position
+                ORDER BY position ASC, username ASC
                 """ + limitSql;
     }
 

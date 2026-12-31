@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import pl.terenowagra.backend.auth.PasswordConstraint;
 import pl.terenowagra.backend.auth.User;
 import pl.terenowagra.backend.auth.UserRepository;
 
@@ -66,7 +67,7 @@ public class UserProfileController {
             String currentPassword,
 
             @NotBlank
-            @Size(min = 8, max = 72)
+            @PasswordConstraint
             String newPassword,
 
             @NotBlank
@@ -76,37 +77,6 @@ public class UserProfileController {
     // =====================================================
     // METODY POMOCNICZE
     // =====================================================
-    private int ocenSileHasla(String haslo) {
-        int wynik = 0;
-
-        if (haslo.length() >= 8) {
-            wynik++;
-        }
-
-        boolean wielkaLitera = false;
-        boolean malaLitera = false;
-        boolean cyfra = false;
-        boolean znakSpecjalny = false;
-
-        for (char znak : haslo.toCharArray()) {
-            if (Character.isUpperCase(znak)) {
-                wielkaLitera = true;
-            } else if (Character.isLowerCase(znak)) {
-                malaLitera = true;
-            } else if (Character.isDigit(znak)) {
-                cyfra = true;
-            } else {
-                znakSpecjalny = true;
-            }
-        }
-
-        if (wielkaLitera) wynik++;
-        if (malaLitera) wynik++;
-        if (cyfra) wynik++;
-        if (znakSpecjalny) wynik++;
-
-        return wynik;
-    }
 
     private Long getUserId(Authentication authentication) {
         if (authentication == null
@@ -255,6 +225,7 @@ public class UserProfileController {
         Long userId = getUserId(authentication);
         User user = getUser(userId);
 
+        // Sprawdzamy aktualne hasło
         if (!passwordEncoder.matches(
                 request.currentPassword(),
                 user.getPasswordHash()
@@ -267,9 +238,8 @@ public class UserProfileController {
                     ));
         }
 
-        if (!request.newPassword().equals(
-                request.confirmPassword()
-        )) {
+        // Sprawdzamy zgodność nowych haseł
+        if (!request.newPassword().equals(request.confirmPassword())) {
             return ResponseEntity
                     .badRequest()
                     .body(Map.of(
@@ -278,16 +248,7 @@ public class UserProfileController {
                     ));
         }
 
-        // Sprawdzamy siłę nowego hasła
-        if (ocenSileHasla(request.newPassword()) < 4) {
-            return ResponseEntity
-                    .badRequest()
-                    .body(Map.of(
-                            "message",
-                            "Hasło jest za słabe. Musi spełniać przynajmniej 4 z 5 wymagań."
-                    ));
-        }
-
+        // Sprawdzamy, czy nowe hasło różni się od aktualnego
         if (passwordEncoder.matches(
                 request.newPassword(),
                 user.getPasswordHash()
@@ -307,10 +268,7 @@ public class UserProfileController {
         userRepository.save(user);
 
         return ResponseEntity.ok(
-                Map.of(
-                        "message",
-                        "Hasło zostało zmienione."
-                )
+                Map.of("message", "Hasło zostało zmienione.")
         );
     }
 }

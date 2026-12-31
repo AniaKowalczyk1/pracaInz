@@ -132,7 +132,8 @@ public class ActivityHistoryRepository {
                     ST_X(location::geometry) AS longitude,
                     recorded_at,
                     sequence_number,
-                    accuracy_meters
+                    accuracy_meters,
+                    segment_number
                 FROM activity_points
                 WHERE activity_id = ?
                   AND location IS NOT NULL
@@ -143,7 +144,8 @@ public class ActivityHistoryRepository {
                         rs.getDouble("longitude"),
                         odczytajInstant(rs, "recorded_at"),
                         rs.getInt("sequence_number"),
-                        rs.getObject("accuracy_meters", Double.class)
+                        rs.getObject("accuracy_meters", Double.class),
+                        rs.getInt("segment_number")
                 ),
                 activityId
         );

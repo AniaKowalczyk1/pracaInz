@@ -7,5 +7,6 @@ public record ActivityPointResponse(
         double longitude,
         Instant recordedAt,
         int sequenceNumber,
-        Double accuracyMeters
+        Double accuracyMeters,
+        int segmentNumber
 ) {}

@@ -474,7 +474,7 @@ class _MapaRozwijanaState extends State<_MapaRozwijana> {
         (maxLat - minLat) * (maxLng - minLng);
 
     // Takie samo ograniczenie jak w H3Service.
-    if (powierzchnia <= 0 || powierzchnia > 0.05) {
+    if (powierzchnia <= 0 || powierzchnia > 0.005) {
       if (!mounted || requestId != gridRequestId) return;
 
       setState(() {

@@ -146,11 +146,11 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen> {
     final minLng = bounds.west;
     final maxLng = bounds.east;
 
-    // Backend ma limit powierzchni 0.05 stopnia².
+    // Backend ma limit powierzchni 0.005 stopnia².
     final powierzchnia =
         (maxLat - minLat) * (maxLng - minLng);
 
-    if (powierzchnia <= 0 || powierzchnia > 0.05) {
+    if (powierzchnia <= 0 || powierzchnia > 0.005) {
       if (!mounted || requestId != gridRequestId) return;
 
       setState(() {
@@ -365,6 +365,39 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen> {
     );
   }
 
+  
+  List<Polyline> utworzOdcinkiTrasy(
+    List<Map<String, dynamic>> points,
+  ) {
+    final Map<int, List<LatLng>> segmenty = {};
+
+    for (final point in points) {
+      final gps = punktGPS(point);
+
+      if (gps == null) continue;
+
+      final int segmentNumber =
+          (point['segmentNumber'] as num?)?.toInt() ?? 0;
+
+      segmenty.putIfAbsent(
+        segmentNumber,
+        () => <LatLng>[],
+      ).add(gps);
+    }
+
+    return segmenty.values
+        .where((odcinek) => odcinek.length >= 2)
+        .map<Polyline>(
+          (odcinek) => Polyline(
+            points: odcinek,
+            strokeWidth: 5,
+            color: Colors.blue,
+          ),
+        )
+        .toList();
+  }
+
+
   List<LatLng> wierzcholkiKomorki(
     Map<String, dynamic> cell,
   ) {
@@ -572,13 +605,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen> {
                 // Trasa GPS.
                 if (route.length >= 2)
                   PolylineLayer(
-                    polylines: [
-                      Polyline(
-                        points: route,
-                        strokeWidth: 5,
-                        color: Colors.blue,
-                      ),
-                    ],
+                    polylines: utworzOdcinkiTrasy(punktyTrasy),
                   ),
 
                 // Start i koniec trasy.

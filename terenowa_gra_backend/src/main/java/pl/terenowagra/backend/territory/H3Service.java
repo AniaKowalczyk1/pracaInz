@@ -60,7 +60,7 @@ public class H3Service {
         }
 
         // Zabezpieczenie przed generowaniem zbyt dużej siatki.
-        if ((maxLat - minLat) * (maxLng - minLng) > 0.05) {
+        if ((maxLat - minLat) * (maxLng - minLng) > 0.005) {
             throw new IllegalArgumentException(
                     "Przybliż mapę, aby wyświetlić siatkę."
             );
@@ -81,7 +81,14 @@ public class H3Service {
                 )
         );
 
-        // Dodaj sąsiadów, aby siatka sięgała również do krawędzi widoku.
+
+        // Zawsze dodaj komórkę, w której leży środek widoku,
+        // aby siatka nie zniknęła przy bardzo dużym przybliżeniu.
+        double srodekLat = (minLat + maxLat) / 2.0;
+        double srodekLng = (minLng + maxLng) / 2.0;
+        komorki.add(wyznaczPole(srodekLat, srodekLng));
+
+        // Dodaje sąsiadów, aby siatka sięgała również do krawędzi widoku.
         Set<String> pelnaSiatka = new LinkedHashSet<>();
 
         for (String komorka : komorki) {

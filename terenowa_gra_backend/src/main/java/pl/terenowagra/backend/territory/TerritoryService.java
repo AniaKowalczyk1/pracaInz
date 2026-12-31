@@ -91,7 +91,10 @@ public class TerritoryService {
                 FROM (
                     SELECT ST_Distance(
                         location,
-                        LAG(location) OVER (ORDER BY sequence_number)
+                        LAG(location) OVER (
+                            PARTITION BY segment_number
+                            ORDER BY sequence_number
+                        )
                     ) AS segment_meters
                     FROM activity_points
                     WHERE activity_id = ?

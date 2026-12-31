@@ -27,7 +27,7 @@ public class AuthController {
     public record RegisterRequest(
             @NotBlank @Size(min = 3, max = 50) String username,
             @NotBlank @Email @Size(max = 255) String email,
-            @NotBlank @Size(min = 8, max = 72) String password
+            @NotBlank @PasswordConstraint String password
     ) {}
 
     public record LoginRequest(
@@ -59,7 +59,7 @@ public class AuthController {
     public record ResetPasswordRequest(
             @NotBlank @Email String email,
             @NotBlank @Size(min = 6, max = 6) String code,
-            @NotBlank @Size(min = 8, max = 72) String newPassword
+            @NotBlank @PasswordConstraint String newPassword
     ) {}
 
     // =========================================================
